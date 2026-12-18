@@ -22,7 +22,7 @@ def info():
     return jsonify(
         app="my-flask-app",
         description="Учебное приложение (Flask + Docker)",
-        version="1.1",
+        version="1.2",
         deploy_check="coolify-autodeploy",
     )
 
