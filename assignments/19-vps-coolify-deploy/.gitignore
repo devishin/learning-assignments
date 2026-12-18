@@ -1,4 +1,5 @@
 coolify-login.local.txt
 _remote_exec.py
 _win3_audit.py
+scripts/coolify_setup.ps1
 *.local

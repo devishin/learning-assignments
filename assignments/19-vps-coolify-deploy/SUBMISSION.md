@@ -14,9 +14,10 @@
 
 **Стек:** Docker, Coolify на порту 8000 (без захвата 80/443 — на сервере уже был reverse proxy), Flask, автодеплой через webhook GitHub.
 
-**Проверка:**
-- До коммита: `GET /info` → `"version":"1.0"`
-- После пуша: `"version":"1.1"` и `"deploy_check":"coolify-autodeploy"`
+**Проверка автодеплоя:**
+- После настройки Coolify: `/info` → `"version":"1.1"`
+- После webhook-пуша: `/info` → `"version":"1.2"`, `"deploy_check":"coolify-autodeploy"`
+- URL: http://185.200.196.xxx:15000/info
 
 **Скриншоты:**
 1. Cursor, Remote SSH к серверу
