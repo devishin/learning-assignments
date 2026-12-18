@@ -1,0 +1,5 @@
+# Локально: скопируйте в coolify-login.local.txt (не коммитить)
+COOLIFY_URL=http://185.200.196.xxx:8000
+ROOT_USERNAME=homework
+ROOT_USER_EMAIL=homework@student.local
+ROOT_USER_PASSWORD=задайте_при_установке
