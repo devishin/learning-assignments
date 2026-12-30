@@ -1,0 +1,60 @@
+name: Build and push to GHCR
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assignments/20-cicd-flask-ghcr/**"
+      - ".github/workflows/deploy.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE_NAME: cicd-flask-demo
+  CONTEXT: assignments/20-cicd-flask-ghcr
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.CONTEXT }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
+            ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+  # ⭐ Опционально: деплой по SSH (Repository variable ENABLE_SSH_DEPLOY=true + секреты SSH_* и GHCR_PAT)
+  deploy-ssh:
+    name: Deploy via SSH
+    needs: build-and-push
+    if: vars.ENABLE_SSH_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull and restart on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker pull ghcr.io/${{ github.repository_owner }}/cicd-flask-demo:latest
+            docker rm -f cicd-flask-demo 2>/dev/null || true
+            docker run -d --name cicd-flask-demo --restart unless-stopped \
+              -p 15001:5000 ghcr.io/${{ github.repository_owner }}/cicd-flask-demo:latest
