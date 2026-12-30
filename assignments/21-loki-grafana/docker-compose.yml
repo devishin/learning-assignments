@@ -1,0 +1,35 @@
+services:
+  loki:
+    image: grafana/loki:3.3.2
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - loki-data:/loki
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    depends_on:
+      - loki
+    ports:
+      - "0.0.0.0:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-LearningLoki2026!}
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+
+  log-generator:
+    build: ./app
+    depends_on:
+      - loki
+    environment:
+      LOKI_URL: http://loki:3100
+      APP_NAME: my_app
+    restart: unless-stopped
+
+volumes:
+  loki-data:
+  grafana-data:
